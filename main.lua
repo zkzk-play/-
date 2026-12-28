@@ -4,6 +4,7 @@ import "android.os.*"
 import "android.widget.*"
 import "android.view.*"
 import "android.graphics.*"
+import "android.graphics.drawable.*"
 import "android.content.pm.*"
 import "android.content.*"
 import "http"
@@ -438,12 +439,76 @@ local function checkUpdate()
         if not ok or not info or not info.version or not info.url then return end
         if tonumber(info.version) > APP_VERSION then
             activity.runOnUiThread(function()
-                AlertDialog.Builder(activity)
-                    .setTitle("有新版本")
-                    .setMessage(info.message or ("版本 " .. info.version .. " 已推出，是否更新？"))
-                    .setPositiveButton("更新", {onClick = function() downloadUpdate(info.url) end})
-                    .setNegativeButton("稍後", nil)
-                    .show()
+                local function roundBg(color, radius)
+                    local g = GradientDrawable()
+                    g.setColor(Color.parseColor(color))
+                    g.setCornerRadius(radius)
+                    return g
+                end
+                local dialogLayout = {
+                    LinearLayout,
+                    orientation = "vertical",
+                    layout_width = "fill",
+                    layout_height = "wrap",
+                    padding = "24dp",
+                    {
+                        TextView,
+                        text = "有新版本 " .. info.version,
+                        textSize = "24dp",
+                        textColor = "#FFCC00",
+                        textStyle = "bold",
+                        layout_marginBottom = "12dp",
+                    },
+                    {
+                        TextView,
+                        text = info.message or "新版本已推出，是否更新？",
+                        textSize = "18dp",
+                        textColor = "#FFFFFF",
+                        layout_marginBottom = "24dp",
+                    },
+                    {
+                        LinearLayout,
+                        orientation = "horizontal",
+                        layout_width = "fill",
+                        layout_height = "wrap",
+                        {
+                            TextView,
+                            id = "btn_update_later",
+                            text = "稍後",
+                            textSize = "18dp",
+                            textColor = "#AAAAAA",
+                            gravity = "center",
+                            layout_width = "0dp",
+                            layout_weight = "1",
+                            layout_height = "52dp",
+                            layout_marginRight = "12dp",
+                        },
+                        {
+                            TextView,
+                            id = "btn_update_now",
+                            text = "立即更新",
+                            textSize = "18dp",
+                            textColor = "#000000",
+                            textStyle = "bold",
+                            gravity = "center",
+                            layout_width = "0dp",
+                            layout_weight = "1",
+                            layout_height = "52dp",
+                        }
+                    }
+                }
+                local view = loadlayout(dialogLayout)
+                view.setBackground(roundBg("#1C1C1C", 48))
+                btn_update_later.setBackground(roundBg("#333333", 36))
+                btn_update_now.setBackground(roundBg("#FFCC00", 36))
+                local dialog = AlertDialog.Builder(activity).setView(view).create()
+                dialog.getWindow().setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                btn_update_later.onClick = function() dialog.dismiss() end
+                btn_update_now.onClick = function()
+                    dialog.dismiss()
+                    downloadUpdate(info.url)
+                end
+                dialog.show()
             end)
         end
     end)
