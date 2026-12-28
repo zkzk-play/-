@@ -406,7 +406,7 @@ runnable = Runnable{
 handler.postDelayed(runnable, 1000)
 
 -- ===== 遠程更新 =====
-local APP_VERSION = 1.3
+local APP_VERSION = 1.4
 -- 把下面網址改成您放 version.json 的位置（例如 GitHub raw 連結）
 local UPDATE_URL = "https://raw.githubusercontent.com/zkzk-play/-/main/version.json"
 
