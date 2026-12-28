@@ -220,6 +220,13 @@ if okFont and nikeFont then
     applyFont(activity.getWindow().getDecorView())
 end
 
+-- 「返／去」按鈕加白色圓圈
+local toggleBg = GradientDrawable()
+toggleBg.setShape(GradientDrawable.OVAL)
+toggleBg.setColor(Color.TRANSPARENT)
+toggleBg.setStroke(5, Color.WHITE)
+btn_toggle.setBackground(toggleBg)
+
 -- 字體本身無粗體，用假粗體令標題變粗
 tv_arrow.getPaint().setFakeBoldText(true)
 tv_title_dest.getPaint().setFakeBoldText(true)
@@ -409,7 +416,7 @@ runnable = Runnable{
 handler.postDelayed(runnable, 1000)
 
 -- ===== 遠程更新 =====
-local APP_VERSION = 1.32
+local APP_VERSION = 1.33
 -- 把下面網址改成您放 version.json 的位置（例如 GitHub raw 連結）
 local UPDATE_URL = "https://raw.githubusercontent.com/zkzk-play/-/main/version.json"
 
