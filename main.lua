@@ -439,10 +439,11 @@ local function checkUpdate()
         if not ok or not info or not info.version or not info.url then return end
         if tonumber(info.version) > APP_VERSION then
             activity.runOnUiThread(function()
-                local function roundBg(color, radius)
+                local function roundBg(color, radius, stroke)
                     local g = GradientDrawable()
                     g.setColor(Color.parseColor(color))
                     g.setCornerRadius(radius)
+                    if stroke then g.setStroke(4, Color.WHITE) end
                     return g
                 end
                 local dialogLayout = {
@@ -453,6 +454,7 @@ local function checkUpdate()
                     padding = "24dp",
                     {
                         TextView,
+                        id = "tv_update_title",
                         text = "有新版本 " .. info.version,
                         textSize = "24dp",
                         textColor = "#FFCC00",
@@ -461,6 +463,7 @@ local function checkUpdate()
                     },
                     {
                         TextView,
+                        id = "tv_update_msg",
                         text = info.message or "新版本已推出，是否更新？",
                         textSize = "18dp",
                         textColor = "#FFFFFF",
@@ -498,11 +501,19 @@ local function checkUpdate()
                     }
                 }
                 local view = loadlayout(dialogLayout)
-                view.setBackground(roundBg("#1C1C1C", 48))
+                view.setBackground(roundBg("#CC1C1C1C", 48, true))
+                if okFont and nikeFont then
+                    tv_update_title.setTypeface(nikeFont)
+                    tv_update_msg.setTypeface(nikeFont)
+                    btn_update_later.setTypeface(nikeFont)
+                    btn_update_now.setTypeface(nikeFont)
+                end
                 btn_update_later.setBackground(roundBg("#333333", 36))
                 btn_update_now.setBackground(roundBg("#FFCC00", 36))
                 local dialog = AlertDialog.Builder(activity).setView(view).create()
-                dialog.getWindow().setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                local winBg = GradientDrawable()
+                winBg.setColor(Color.TRANSPARENT)
+                dialog.getWindow().setBackgroundDrawable(winBg)
                 btn_update_later.onClick = function() dialog.dismiss() end
                 btn_update_now.onClick = function()
                     dialog.dismiss()
