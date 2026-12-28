@@ -149,8 +149,6 @@ layout = {
         routeBlock("277E", "tv_loc_277e", "tv_eta_277e_1", "tv_eta_277e_2", "layout_277e", true),
         -- 70K：回程專用，龍豐花園往清河
         routeBlock("70K", "tv_loc_70k", "tv_eta_70k_1", "tv_eta_70k_2", "layout_70k", false),
-        -- 273B 放最底：只限平日繁忙時間單向
-        routeBlock("273B", "tv_loc_273b", "tv_eta_273b_1", "tv_eta_273b_2", "layout_273b", true),
         {
             LinearLayout,
             orientation = "vertical",
@@ -222,50 +220,12 @@ end
 tv_arrow.getPaint().setFakeBoldText(true)
 tv_title_dest.getPaint().setFakeBoldText(true)
 
--- 273B站名左右來回移動：向左移到盡頭，再向右移回來，循環不停
-labelHandler = Handler(Looper.getMainLooper())
-local labelRunnable = nil
-local function animate273bLabel()
-    if labelRunnable then labelHandler.removeCallbacks(labelRunnable) end
-    tv_loc_273b.setHorizontallyScrolling(true)
-    tv_loc_273b.scrollTo(0, 0)
-    local pos = 0
-    local dir = 1
-    local pause = 75
-    labelRunnable = Runnable{
-        run = function()
-            local textWidth = tv_loc_273b.getPaint().measureText(tostring(tv_loc_273b.getText()))
-            local maxScroll = math.ceil(textWidth - tv_loc_273b.getWidth())
-            if maxScroll > 0 then
-                if pause > 0 then
-                    pause = pause - 1
-                else
-                    pos = pos + dir * 3
-                    if pos >= maxScroll then
-                        pos = maxScroll
-                        dir = -1
-                        pause = 75
-                    elseif pos <= 0 then
-                        pos = 0
-                        dir = 1
-                        pause = 75
-                    end
-                    tv_loc_273b.scrollTo(pos, 0)
-                end
-            end
-            labelHandler.postDelayed(labelRunnable, 40)
-        end
-    }
-    labelHandler.postDelayed(labelRunnable, 40)
-end
-
 local function setLabels()
     if isReturn then
         activity.setTitle("上水返清河邨")
         tv_arrow.setText("返")
         tv_title_dest.setText("清河邨")
         tv_loc_270.setText("上水站")
-        tv_loc_273b.setText("上水站（平日17:30-20:00）")
         tv_loc_70k.setText("龍豐花園")
         layout_277e.setVisibility(View.GONE)
         layout_70k.setVisibility(View.VISIBLE)
@@ -276,14 +236,12 @@ local function setLabels()
         tv_arrow.setText("往")
         tv_title_dest.setText("上水/天平")
         tv_loc_270.setText("清河邨總站")
-        tv_loc_273b.setText("清河邨總站（平日06:30-09:00）")
         tv_loc_277e.setText("清河邨總站")
         layout_277e.setVisibility(View.VISIBLE)
         layout_70k.setVisibility(View.GONE)
         tv_hint.setVisibility(View.VISIBLE)
         btn_toggle.setText("返")
     end
-    animate273bLabel()
 end
 
 local function calculate_minutes(eta_str)
@@ -299,18 +257,6 @@ local function calculate_minutes(eta_str)
         return "即將到站"
     else
         return diff_minutes .. " 分鐘"
-    end
-end
-
--- 273B 是否在服務時段（星期一至五，去程06:30-09:00／回程17:30-20:00）
-local function is273BServiceTime()
-    local t = os.date("*t")
-    if t.wday == 1 or t.wday == 7 then return false end
-    local mins = t.hour * 60 + t.min
-    if isReturn then
-        return mins >= 17 * 60 + 30 and mins <= 20 * 60
-    else
-        return mins >= 6 * 60 + 30 and mins <= 9 * 60
     end
 end
 
@@ -359,29 +305,13 @@ end
 
 function refreshBusData()
     activity.runOnUiThread(function() tv_status.setText("正在更新...") end)
-    local empty273b = is273BServiceTime() and "暫無班次" or "暫無班次"
-
     if not isReturn then
         -- 去程：清河邨 -> 上水站/天平
         fetchEta("270", "I", 4, tv_eta_270_1, tv_eta_270_2, "暫無班次")   -- 太平往翠麗，清河邨總站上車
-        if is273BServiceTime() then
-            fetchEta("273B", "O", 1, tv_eta_273b_1, tv_eta_273b_2, empty273b) -- 清河邨總站往上水站
-        else
-            tv_eta_273b_1.setText("暫無班次")
-            tv_eta_273b_1.setTextColor(Color.parseColor("#888888"))
-            tv_eta_273b_2.setText("")
-        end
         fetchEta("277E", "I", 12, tv_eta_277e_1, tv_eta_277e_2, "暫無班次") -- 清河邨總站往天平
     else
         -- 回程：上水站 -> 清河邨
         fetchEta("270", "O", 6, tv_eta_270_1, tv_eta_270_2, "暫無班次")   -- 翠麗往太平，上水站上車
-        if is273BServiceTime() then
-            fetchEta("273B", "I", 1, tv_eta_273b_1, tv_eta_273b_2, empty273b) -- 上水站往清河邨
-        else
-            tv_eta_273b_1.setText("暫無班次")
-            tv_eta_273b_1.setTextColor(Color.parseColor("#888888"))
-            tv_eta_273b_2.setText("")
-        end
         fetchEta("70K", "O", 18, tv_eta_70k_1, tv_eta_70k_2, "暫無班次")  -- 龍豐花園往清河
     end
 end
@@ -407,7 +337,7 @@ runnable = Runnable{
 handler.postDelayed(runnable, 1000)
 
 -- ===== 遠程更新 =====
-local APP_VERSION = 1.5
+local APP_VERSION = 1.3
 -- 把下面網址改成您放 version.json 的位置（例如 GitHub raw 連結）
 local UPDATE_URL = "https://raw.githubusercontent.com/zkzk-play/-/main/version.json"
 
@@ -501,7 +431,7 @@ local function checkUpdate()
                     }
                 }
                 local view = loadlayout(dialogLayout)
-                view.setBackground(roundBg("#CC1C1C1C", 48, true))
+                view.setBackground(roundBg("#CC1C1C1C", 48))
                 if okFont and nikeFont then
                     tv_update_title.setTypeface(nikeFont)
                     tv_update_msg.setTypeface(nikeFont)
@@ -510,16 +440,24 @@ local function checkUpdate()
                 end
                 btn_update_later.setBackground(roundBg("#333333", 36))
                 btn_update_now.setBackground(roundBg("#FFCC00", 36))
-                local dialog = AlertDialog.Builder(activity).setView(view).create()
-                local winBg = GradientDrawable()
-                winBg.setColor(Color.TRANSPARENT)
-                dialog.getWindow().setBackgroundDrawable(winBg)
-                btn_update_later.onClick = function() dialog.dismiss() end
+                local overlayLayout = {
+                    FrameLayout,
+                    id = "update_overlay",
+                    layout_width = "fill",
+                    layout_height = "fill",
+                    backgroundColor = "#88000000",
+                    padding = "28dp",
+                }
+                local overlay = loadlayout(overlayLayout)
+                local cardParams = FrameLayout.LayoutParams(-1, -2)
+                cardParams.gravity = Gravity.CENTER
+                overlay.addView(view, cardParams)
+                activity.addContentView(overlay, ViewGroup.LayoutParams(-1, -1))
+                btn_update_later.onClick = function() overlay.setVisibility(View.GONE) end
                 btn_update_now.onClick = function()
-                    dialog.dismiss()
+                    overlay.setVisibility(View.GONE)
                     downloadUpdate(info.url)
                 end
-                dialog.show()
             end)
         end
     end)
