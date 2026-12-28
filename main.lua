@@ -49,7 +49,7 @@ local function routeBlock(route, locId, eta1Id, eta2Id, blockId, visible)
                 {
                     TextView,
                     text = route,
-                    textSize = "36dp",
+                    textSize = "32dp",
                     textColor = "#FFFFFF",
                     singleLine = "true",
                 },
@@ -57,7 +57,7 @@ local function routeBlock(route, locId, eta1Id, eta2Id, blockId, visible)
                     TextView,
                     id = locId,
                     text = "",
-                    textSize = "20dp",
+                    textSize = "17dp",
                     textColor = "#888888",
                     layout_marginTop = "2dp",
                     singleLine = "true",
@@ -67,7 +67,7 @@ local function routeBlock(route, locId, eta1Id, eta2Id, blockId, visible)
                 TextView,
                 id = eta1Id,
                 text = "查詢中",
-                textSize = "40dp",
+                textSize = "34dp",
                 textColor = "#00FF00",
                 gravity = "center_vertical|right",
                 singleLine = "true",
@@ -91,7 +91,7 @@ local function routeBlock(route, locId, eta1Id, eta2Id, blockId, visible)
                 TextView,
                 id = eta2Id,
                 text = "--",
-                textSize = "34dp",
+                textSize = "29dp",
                 textColor = "#88FF88",
                 gravity = "center_vertical|right",
                 singleLine = "true",
@@ -115,6 +115,7 @@ layout = {
         layout_width = "fill",
         layout_height = "wrap",
         padding = "15dp",
+        paddingBottom = "110dp",
         {
             LinearLayout,
             orientation = "horizontal",
@@ -137,7 +138,7 @@ layout = {
                 TextView,
                 id = "tv_title_dest",
                 text = "上水/天平",
-                textSize = "42dp",
+                textSize = "38dp",
                 textColor = "#FFFFFF",
                 textStyle = "bold",
                 singleLine = "true",
@@ -265,7 +266,7 @@ local function setLabels()
         tv_arrow.setText("返")
         tv_title_dest.setText("清河邨")
         tv_loc_270.setText("上水站")
-        tv_loc_273b.setText("上水站（平日17:30-20:00）")
+        tv_loc_273b.setText("上水站 17:30-20:00")
         tv_loc_70k.setText("龍豐花園")
         layout_277e.setVisibility(View.GONE)
         layout_70k.setVisibility(View.VISIBLE)
@@ -276,7 +277,7 @@ local function setLabels()
         tv_arrow.setText("往")
         tv_title_dest.setText("上水/天平")
         tv_loc_270.setText("清河邨總站")
-        tv_loc_273b.setText("清河邨總站（平日06:30-09:00）")
+        tv_loc_273b.setText("清河邨總站 06:30-09:00")
         tv_loc_277e.setText("清河邨總站")
         layout_277e.setVisibility(View.VISIBLE)
         layout_70k.setVisibility(View.GONE)
@@ -407,7 +408,7 @@ runnable = Runnable{
 handler.postDelayed(runnable, 1000)
 
 -- ===== 遠程更新 =====
-local APP_VERSION = 1.3
+local APP_VERSION = 1.31
 -- 把下面網址改成您放 version.json 的位置（例如 GitHub raw 連結）
 local UPDATE_URL = "https://raw.githubusercontent.com/zkzk-play/-/main/version.json"
 
